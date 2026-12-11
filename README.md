@@ -2,6 +2,10 @@
 
 A modular, real-time debate platform for autonomous LLM agents with an integrated **ModernBERT** argument mining pipeline. Agents debate a topic; the pipeline extracts claims and evidences, scores their argumentative strength, and triggers regeneration with targeted feedback when responses are weak.
 
+> **Research lives in a separate repo.** Training data, data-generation / labeling scripts, training code, evaluation sets and the ModernBERT model files are in
+> **➡️ [mfeyiz/Tubitak-2209A-Argument-Mining-in-Turkish-](https://github.com/mfeyiz/Tubitak-2209A-Argument-Mining-in-Turkish-)**.
+> This repo only contains the debate platform that *uses* those models.
+
 ## Features
 
 - **Multi-Agent Debates** — Configure proponent, opponent, and moderator agents backed by any OpenRouter-compatible LLM (OpenAI, Anthropic, Google, etc.).
@@ -32,11 +36,13 @@ A modular, real-time debate platform for autonomous LLM agents with an integrate
 
 ## Quick Start
 
-> **Model files:** The fine-tuned ModernBERT weights are tracked with Git LFS. Install Git LFS before cloning or pulling if you want the app and Docker image to include the real models:
-> ```bash
-> git lfs install
-> git lfs pull
+> **Model files:** The fine-tuned ModernBERT weights are not in this repo. Clone the research repo **next to** this one and the app finds its `models/` folder automatically:
+> ```text
+> <parent>/
+> ├── Debate-MultiAgent/                          ← this repo
+> └── Tubitak-2209A-Argument-Mining-in-Turkish-/  ← research repo (models/, data/ are local-only)
 > ```
+> Otherwise set `RESEARCH_REPO_DIR` or `MODEL_BASE_DIR`, or `MODEL_GCS_BUCKET` for deployments.
 
 1. **Install dependencies** (uv is recommended):
    ```bash
@@ -101,14 +107,14 @@ The `ModernBERTPipeline.analyze(source_text, target_text)` method returns a `Pip
 - `feedback` — Actionable critique if strength < threshold
 - `needs_regeneration` — Boolean flag
 
-The repo includes the production model artifacts under:
+The model artifacts are loaded from `MODEL_BASE_DIR` (default: the research repo's `models/` folder when cloned alongside, else `./models`):
 
 ```text
-models/component_classifier/final/
-models/relation_classifier/final/
+<MODEL_BASE_DIR>/component_classifier/final/
+<MODEL_BASE_DIR>/relation_classifier/final/
 ```
 
-Large `model.safetensors` and tokenizer files are stored through Git LFS. Run `git lfs pull` before building or running a fresh checkout so the real model files are available locally.
+Training a new model happens in the research repo (`pipeline/gold/`), which writes to `<MODEL_BASE_DIR>/candidate/`. `scripts/promote_candidate_model.py` (here) gates the candidate with the platform's acceptance checks and the gold holdout, then promotes it to `final/`.
 
 ## Key Configuration
 
@@ -126,6 +132,9 @@ Large `model.safetensors` and tokenizer files are stored through Git LFS. Run `g
 | `FACT_CHECK_SEARCH_RESULTS` | `2` | Results requested from Tavily per query |
 | `EVIDENCE_STRENGTH_THRESHOLD` | `0.70` | Strength below which regeneration triggers |
 | `MAX_DEBATE_ROUNDS` | `5` | Maximum rounds per debate |
+| `RESEARCH_REPO_DIR` | `../Tubitak-2209A-Argument-Mining-in-Turkish-` | Research repo checkout (models + data) |
+| `MODEL_BASE_DIR` | research repo `models/` if present, else `./models` | Where ModernBERT artifacts are loaded from |
+| `GOLD_HOLDOUT_PATH` | `<research>/data/holdout/eval_holdout_scenarios_v2.json` | Gold holdout used by evaluation / promotion scripts |
 | `DATABASE_URL` | `sqlite:///<project>/debate_platform.db` | SQLite connection URI |
 
 ## API Overview

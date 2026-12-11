@@ -18,6 +18,11 @@ uv run python main.py
 # Server starts on http://127.0.0.1:5000 with Uvicorn
 ```
 
+## Research Repo (models, data, training)
+
+Model files, datasets and training code live in https://github.com/mfeyiz/Tubitak-2209A-Argument-Mining-in-Turkish- .
+Clone it next to this repo (or set `RESEARCH_REPO_DIR` / `MODEL_BASE_DIR`). Do not add datasets or model weights here.
+
 ## Adding Real ModernBERT Weights
 
 1. Open `app/services/bert_service.py`

@@ -23,6 +23,7 @@ from sklearn.metrics import classification_report, confusion_matrix, f1_score
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from app.config import Config  # noqa: E402
 from app.services.bert_service import ModernBERTPipeline  # noqa: E402
 
 
@@ -32,7 +33,7 @@ OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "deepseek/deepseek-v4-pro")
 OPENROUTER_API_BASE = "https://openrouter.ai/api/v1/chat/completions"
 
-OUTPUT_JSON = ROOT / "eval_holdout_scenarios_v2.json"
+OUTPUT_JSON = Path(Config.GOLD_HOLDOUT_PATH)
 COMPONENT_LABELS = ["claim", "evidence", "other"]
 RELATION_LABELS = ["support", "attack", "none"]
 

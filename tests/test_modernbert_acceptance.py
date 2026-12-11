@@ -10,16 +10,29 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 import app.database
+from app.config import Config
 from app.models import Agent, Debate, DebateParticipant, Message, MessageVersion
 from app.services.bert_service import ModernBERTPipeline
 from app.services.debate_service import DebateService
 from scripts.evaluate_debate_acceptance import DEBATES, pass_relation
 
 
+_WEIGHTS_PRESENT = all(
+    (Path(model_dir) / "model.safetensors").exists()
+    for model_dir in (Config.COMPONENT_MODEL_DIR, Config.RELATION_MODEL_DIR)
+)
+requires_weights = pytest.mark.skipif(
+    not _WEIGHTS_PRESENT,
+    reason="Model weights live in the research repo (set MODEL_BASE_DIR or clone it alongside).",
+)
+_METRICS_PATH = Path(Config.MODEL_BASE_DIR) / "evaluation_metrics.json"
+
+
+@requires_weights
 def test_final_model_artifacts_are_real_safetensors() -> None:
     """Final model artifacts must be present and large enough to be real weights."""
     for model_dir in ("component_classifier", "relation_classifier"):
-        artifact = Path("models") / model_dir / "final" / "model.safetensors"
+        artifact = Path(Config.MODEL_BASE_DIR) / model_dir / "final" / "model.safetensors"
         assert artifact.exists(), f"Missing final artifact: {artifact}"
         assert artifact.stat().st_size > 100_000_000, f"Artifact is too small: {artifact}"
         with artifact.open("rb") as fh:
@@ -27,8 +40,9 @@ def test_final_model_artifacts_are_real_safetensors() -> None:
         assert b"git-lfs.github.com/spec" not in first_bytes
 
 
+@pytest.mark.skipif(not _METRICS_PATH.exists(), reason="evaluation_metrics.json not present in MODEL_BASE_DIR.")
 def test_evaluation_metrics_use_real_schema() -> None:
-    metrics = json.loads(Path("models/evaluation_metrics.json").read_text(encoding="utf-8"))
+    metrics = json.loads(_METRICS_PATH.read_text(encoding="utf-8"))
     assert set(metrics) == {"model"}
     assert "model_1" not in metrics
     assert "model_2" not in metrics
@@ -37,6 +51,7 @@ def test_evaluation_metrics_use_real_schema() -> None:
     assert metrics["model"]["relation_hard_case_accuracy"] is None or metrics["model"]["relation_hard_case_accuracy"] >= 0.60
 
 
+@requires_weights
 @pytest.mark.slow
 def test_fixed_five_turn_debates_clear_ninety_percent_gate() -> None:
     pipeline = ModernBERTPipeline()
@@ -58,6 +73,7 @@ def test_fixed_five_turn_debates_clear_ninety_percent_gate() -> None:
         assert relation_accuracy >= 0.65, debate["name"]
 
 
+@requires_weights
 @pytest.mark.asyncio
 @pytest.mark.slow
 async def test_two_created_five_turn_debates_produce_visible_semantic_edges() -> None:

@@ -45,9 +45,9 @@ veriyor"):
       Hem olumlu hem olumsuz çerçeveli konuları dengele.
 - [ ] **Konu-göreceli eğitim formatı.** İlişki örneklerini açıkça
       `(tez_cümlesi, argüman)` çiftleri olarak ve her iki tez polaritesinde üret;
-      `scripts/generate_dataset_v5.py` + `consensus_label.py` akışını bu eksen için
+      araştırma reposundaki `pipeline/scripts/generate_dataset_v5.py` + `consensus_label.py` akışını bu eksen için
       genişlet.
-- [ ] **Kalibrasyon yenile.** `models/relation_classifier/final/calibration.json`
+- [ ] **Kalibrasyon yenile.** `<MODEL_BASE_DIR>/relation_classifier/final/calibration.json`
       ve `RELATION_GRAPH_THRESHOLD`/`relation_threshold` (şu an 0.55) polarity-dengeli
       holdout üzerinde yeniden fit edilsin.
 
@@ -66,7 +66,7 @@ veriyor"):
 
 - [ ] **Polarity-dengeli holdout.** Hem olumlu hem olumsuz çerçeveli konulardan
       oluşan ayrı bir gold-holdout; topic-relation macro-F1'i konu polaritesine
-      göre ayrı raporla. (`scripts/build_gold_holdout.py` genişlet.)
+      göre ayrı raporla. (araştırma reposunda `pipeline/scripts/build_gold_holdout.py` genişlet.)
 - [ ] **Üretim izleme.** Canlı tartışmalarda sınıf bazlı confusion ve düşük güven
       oranını logla; demo öncesi regresyon kapısı olarak kullan.
 
