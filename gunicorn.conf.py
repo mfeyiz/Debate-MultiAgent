@@ -8,7 +8,7 @@ bind = os.environ.get("GUNICORN_BIND", "0.0.0.0:8080")
 
 # Worker processes
 workers = int(os.environ.get("GUNICORN_WORKERS", multiprocessing.cpu_count() * 2 + 1))
-worker_class = "sync"
+worker_class = "uvicorn.workers.UvicornWorker"
 worker_connections = 1000
 
 # Timeouts
@@ -23,13 +23,13 @@ loglevel = os.environ.get("GUNICORN_LOGLEVEL", "info")
 access_log_format = '%(h)s %(l)s %(u)s %(t)s "%(r)s" %(s)s %(b)s "%(f)s" "%(a)s" %(D)s'
 
 # Process naming
-proc_name = "logicflow"
+proc_name = "logos"
 
 # Server mechanics
 daemon = False
 pidfile = None
 
-# SSL (terminated at GKE Ingress)
+# SSL is expected to be terminated by the outer reverse proxy.
 forwarded_allow_ips = "*"
 secure_scheme_headers = {
     "X-FORWARDED-PROTOCOL": "ssl",
