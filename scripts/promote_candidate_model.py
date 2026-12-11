@@ -11,12 +11,17 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPONENT_CANDIDATE = ROOT / "models" / "candidate" / "component_classifier" / "artifact"
-RELATION_CANDIDATE = ROOT / "models" / "candidate" / "relation_classifier" / "artifact"
-COMPONENT_FINAL = ROOT / "models" / "component_classifier" / "final"
-RELATION_FINAL = ROOT / "models" / "relation_classifier" / "final"
-METRICS_PATH = ROOT / "models" / "evaluation_metrics.json"
-HOLDOUT_PATH = ROOT / "eval_holdout_scenarios_v2.json"
+sys.path.insert(0, str(ROOT))
+
+from app.config import Config  # noqa: E402
+
+MODELS = Path(Config.MODEL_BASE_DIR)
+COMPONENT_CANDIDATE = MODELS / "candidate" / "component_classifier" / "artifact"
+RELATION_CANDIDATE = MODELS / "candidate" / "relation_classifier" / "artifact"
+COMPONENT_FINAL = MODELS / "component_classifier" / "final"
+RELATION_FINAL = MODELS / "relation_classifier" / "final"
+METRICS_PATH = MODELS / "evaluation_metrics.json"
+HOLDOUT_PATH = Path(Config.GOLD_HOLDOUT_PATH)
 # Primary, honest gate: macro-F1 on the locked, independently-generated gold holdout.
 # This is what "real performance" means. Overridable via env for iterative work.
 HOLDOUT_F1_THRESHOLD = float(os.getenv("GOLD_F1_THRESHOLD", "0.80"))
@@ -107,8 +112,8 @@ def main() -> None:
         ]
     )
     # --- Overfitting guard (train vs test gap from the training summaries) --- #
-    component_training = read_json(ROOT / "models" / "candidate" / "component_classifier" / "training_summary.json")
-    relation_training = read_json(ROOT / "models" / "candidate" / "relation_classifier" / "training_summary.json")
+    component_training = read_json(MODELS / "candidate" / "component_classifier" / "training_summary.json")
+    relation_training = read_json(MODELS / "candidate" / "relation_classifier" / "training_summary.json")
     comp_gap = float(component_training.get("overfitting_gap", 0.0))
     rel_gap = float(relation_training.get("overfitting_gap", 0.0))
 
@@ -154,7 +159,7 @@ def main() -> None:
         "model": {
             "primary_metric": "gold_holdout_macro_f1",
             "gold_holdout": {
-                "dataset": str(HOLDOUT_PATH.relative_to(ROOT)),
+                "dataset": HOLDOUT_PATH.name,
                 "component_macro_f1": holdout["component_macro_f1"],
                 "relation_macro_f1": holdout["relation_macro_f1"],
                 "component_total": holdout["component_total"],

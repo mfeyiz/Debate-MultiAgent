@@ -3,6 +3,7 @@
 from pathlib import Path
 import unittest
 
+from app.config import Config
 from app.services.bert_service import ModernBERTPipeline
 
 
@@ -33,8 +34,8 @@ class ModernBERTPipelineSmokeTest(unittest.TestCase):
         self.assertEqual(cleaned, "Bölgesel nüfus düşüşü küresel üreme yükümlülüğü doğurmaz.")
 
     @unittest.skipUnless(
-        Path("models/component_classifier/final").exists()
-        and Path("models/relation_classifier/final").exists(),
+        (Path(Config.COMPONENT_MODEL_DIR) / "model.safetensors").exists()
+        and (Path(Config.RELATION_MODEL_DIR) / "model.safetensors").exists(),
         "Bundled ModernBERT weights are not available.",
     )
     def test_extract_components_returns_valid_non_empty_spans(self) -> None:
@@ -53,8 +54,8 @@ class ModernBERTPipelineSmokeTest(unittest.TestCase):
             self.assertLessEqual(component.confidence, 1.0)
 
     @unittest.skipUnless(
-        Path("models/component_classifier/final").exists()
-        and Path("models/relation_classifier/final").exists(),
+        (Path(Config.COMPONENT_MODEL_DIR) / "model.safetensors").exists()
+        and (Path(Config.RELATION_MODEL_DIR) / "model.safetensors").exists(),
         "Bundled ModernBERT weights are not available.",
     )
     def test_extract_components_returns_sentence_level_spans(self) -> None:
@@ -80,8 +81,8 @@ class ModernBERTPipelineSmokeTest(unittest.TestCase):
         self.assertEqual(components[0].text, "Uzaktan çalışma verimliliği artırır.")
 
     @unittest.skipUnless(
-        Path("models/component_classifier/final").exists()
-        and Path("models/relation_classifier/final").exists(),
+        (Path(Config.COMPONENT_MODEL_DIR) / "model.safetensors").exists()
+        and (Path(Config.RELATION_MODEL_DIR) / "model.safetensors").exists(),
         "Bundled ModernBERT weights are not available.",
     )
     def test_extract_components_splits_selected_conjunctions(self) -> None:
@@ -97,8 +98,8 @@ class ModernBERTPipelineSmokeTest(unittest.TestCase):
         self.assertEqual(text[units[1][0] : units[1][0] + 5].lower(), "ancak")
 
     @unittest.skipUnless(
-        Path("models/component_classifier/final").exists()
-        and Path("models/relation_classifier/final").exists(),
+        (Path(Config.COMPONENT_MODEL_DIR) / "model.safetensors").exists()
+        and (Path(Config.RELATION_MODEL_DIR) / "model.safetensors").exists(),
         "Bundled ModernBERT weights are not available.",
     )
     def test_parenthood_claim_hard_cases_are_not_dropped_as_other(self) -> None:

@@ -9,6 +9,24 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Veri, eğitim kodu ve model dosyaları ayrı araştırma reposunda tutulur:
+# https://github.com/mfeyiz/Tubitak-2209A-Argument-Mining-in-Turkish-
+# İki repo yan yana klonlandığında otomatik bulunur; değilse RESEARCH_REPO_DIR ile verilir.
+RESEARCH_REPO_DIR = Path(
+    os.environ.get(
+        "RESEARCH_REPO_DIR",
+        str(BASE_DIR.parent / "Tubitak-2209A-Argument-Mining-in-Turkish-"),
+    )
+)
+
+
+def _default_model_base_dir() -> Path:
+    """Prefer the research repo's models/ folder; fall back to a local models/ dir."""
+    research_models = RESEARCH_REPO_DIR / "models"
+    if research_models.is_dir():
+        return research_models
+    return BASE_DIR / "models"
+
 
 class Config:
     """Base configuration."""
@@ -69,7 +87,11 @@ class Config:
     )
 
     # ModernBERT pipeline thresholds
-    MODEL_BASE_DIR = os.environ.get("MODEL_BASE_DIR", str(BASE_DIR / "models"))
+    MODEL_BASE_DIR = os.environ.get("MODEL_BASE_DIR", str(_default_model_base_dir()))
+    GOLD_HOLDOUT_PATH = os.environ.get(
+        "GOLD_HOLDOUT_PATH",
+        str(RESEARCH_REPO_DIR / "data" / "holdout" / "eval_holdout_scenarios_v2.json"),
+    )
     COMPONENT_MODEL_DIR = os.environ.get(
         "COMPONENT_MODEL_DIR",
         str(Path(MODEL_BASE_DIR) / "component_classifier/final"),

@@ -10,15 +10,17 @@ from __future__ import annotations
 from pathlib import Path
 
 
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.config import Config  # noqa: E402
+
+_FILES = ("config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json")
 REQUIRED_FILES = [
-    Path("models/component_classifier/final/config.json"),
-    Path("models/component_classifier/final/model.safetensors"),
-    Path("models/component_classifier/final/tokenizer.json"),
-    Path("models/component_classifier/final/tokenizer_config.json"),
-    Path("models/relation_classifier/final/config.json"),
-    Path("models/relation_classifier/final/model.safetensors"),
-    Path("models/relation_classifier/final/tokenizer.json"),
-    Path("models/relation_classifier/final/tokenizer_config.json"),
+    Path(model_dir) / name
+    for model_dir in (Config.COMPONENT_MODEL_DIR, Config.RELATION_MODEL_DIR)
+    for name in _FILES
 ]
 
 MIN_MODEL_BYTES = 100 * 1024 * 1024
@@ -50,7 +52,7 @@ def main() -> None:
         details = "\n".join(f"- {failure}" for failure in failures)
         raise SystemExit(
             "ModernBERT model artifacts are not ready for Docker build.\n"
-            "Run `git lfs install && git lfs pull` and retry.\n"
+            "Clone the research repo next to this one or set MODEL_BASE_DIR / MODEL_GCS_BUCKET.\n"
             f"{details}"
         )
 

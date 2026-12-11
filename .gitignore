@@ -21,8 +21,8 @@ k8s/secret.yaml
 # OS/editor files
 .DS_Store
 
-# Trained model artifacts are stored with Git LFS.
-models/.DS_Store
+# Model artifacts live in the research repo (Tubitak-2209A-Argument-Mining-in-Turkish-/models).
+models/
 
 *.db-shm
 *.db-wal

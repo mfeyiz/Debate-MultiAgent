@@ -1,6 +1,19 @@
+from pathlib import Path
+
+import pytest
 from fastapi.testclient import TestClient
+
+from app.config import Config
 from app.services.bert_service import ModernBERTPipeline
 from main import app
+
+pytestmark = pytest.mark.skipif(
+    not all(
+        (Path(d) / "model.safetensors").exists()
+        for d in (Config.COMPONENT_MODEL_DIR, Config.RELATION_MODEL_DIR)
+    ),
+    reason="Model weights live in the research repo (set MODEL_BASE_DIR or clone it alongside).",
+)
 
 
 def test_compare_models_direct():
